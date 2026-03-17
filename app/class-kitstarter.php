@@ -26,13 +26,7 @@ class Kitstarter {
 	 * @return bool
 	 */
 	public function is_v4_compatible() {
-		if ( ! class_exists( '\Elementor\Plugin' ) ) {
-			return false;
-		}
-
-		$experiments = \Elementor\Plugin::$instance->experiments;
-
-		return $experiments->is_feature_active( 'e_variables' ) && $experiments->is_feature_active( 'e_classes' );
+		return kitstarter_is_v4_compatible();
 	}
 
 	/**
@@ -41,27 +35,21 @@ class Kitstarter {
 	 * @return void
 	 */
 	public function admin_menu() {
-		// Register settings page without adding to menu (null parent).
-		// The menu link is added via $submenu array in admin_menu_addition().
-		if ( $this->is_v4_compatible() ) {
-			add_menu_page(
-				__( 'Kitstarter', 'kitstarter' ),
-				'Kitstarter',
-				'manage_options',
-				'kitstarter',
-				function () {},
-				KITSTARTER_URL . 'public/images/kitstarter-logo.svg',
-				51
-			);
-			add_submenu_page(
-				null, // Hidden from menu.
-				__( 'Settings', 'kitstarter' ),
-				__( 'Settings', 'kitstarter' ),
-				'manage_options',
-				'kitstarter-settings',
-				array( $this, 'render_settings_page' )
-			);
+		if ( ! $this->is_v4_compatible() ) {
+			return;
 		}
+
+		// Create settings menu page.
+		// If pro plugin is active, it will restructure this at a later priority.
+		add_menu_page(
+			__( 'Kitstarter Settings', 'kitstarter' ),
+			'Kitstarter',
+			'manage_options',
+			'kitstarter-settings',
+			'kitstarter_render_settings_page',
+			KITSTARTER_URL . 'public/images/kitstarter-logo.svg',
+			51
+		);
 	}
 
 	/**
@@ -70,33 +58,7 @@ class Kitstarter {
 	 * @return void
 	 */
 	public function render_settings_page() {
-		$editor_version = get_option( 'kitstarter_editor_version', 'v3' );
-		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Kitstarter Settings', 'kitstarter' ); ?></h1>
-			<form id="kitstarter-settings-form" method="post">
-				<?php wp_nonce_field( 'kitstarter_settings', 'kitstarter_settings_nonce' ); ?>
-				<table class="form-table" role="presentation">
-					<tbody>
-						<tr>
-							<th scope="row">
-								<label for="kitstarter_editor_version"><?php esc_html_e( 'Editor Version', 'kitstarter' ); ?></label>
-							</th>
-							<td>
-								<select name="kitstarter_editor_version" id="kitstarter_editor_version">
-									<option value="v3" <?php selected( $editor_version, 'v3' ); ?>><?php esc_html_e( 'Standard (Elementor 3.x)', 'kitstarter' ); ?></option>
-									<option value="v4" <?php selected( $editor_version, 'v4' ); ?>><?php esc_html_e( 'V4 (Elementor 4.x)', 'kitstarter' ); ?></option>
-								</select>
-								<p class="description"><?php esc_html_e( 'Select which component library version to use. V4 includes support for global variables and classes.', 'kitstarter' ); ?></p>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-				<?php submit_button( __( 'Save Settings', 'kitstarter' ) ); ?>
-			</form>
-			<div id="kitstarter-settings-message" style="display: none;"></div>
-		</div>
-		<?php
+		kitstarter_render_settings_page();
 	}
 
 	/**
@@ -129,36 +91,12 @@ class Kitstarter {
 	}
 
 	/**
-	 * Add menu to wp admin
+	 * Additional admin menu setup
 	 *
 	 * @return void
 	 */
 	public function admin_menu_addition() {
-		global $submenu;
-
-		// Remove the auto-generated first submenu item (duplicate of parent).
-		// Only remove if slug is 'kitstarter' AND title is 'Kitstarter' (the auto-generated one).
-		// This preserves other submenus like 'License' that may use the same slug.
-		if ( isset( $submenu['kitstarter'] ) ) {
-			foreach ( $submenu['kitstarter'] as $key => $item ) {
-				if ( isset( $item[2] ) && 'kitstarter' === $item[2] && isset( $item[0] ) && 'Kitstarter' === $item[0] ) {
-					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Removing auto-generated duplicate submenu.
-					unset( $submenu['kitstarter'][ $key ] );
-					break;
-				}
-			}
-		}
-
-		// Add Settings submenu only if V4 features are active.
-		if ( $this->is_v4_compatible() ) {
-			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Adding custom submenu item.
-			$submenu['kitstarter'][] = [
-				__( 'Settings', 'kitstarter' ),
-				'manage_options',
-				'admin.php?page=kitstarter-settings',
-				__( 'Settings', 'kitstarter' ),
-			];
-		}
+		// Add script to make external links open in new tab.
 	}
 
 	/**
@@ -171,7 +109,8 @@ class Kitstarter {
 		wp_enqueue_style( 'kitstarter-admin', KITSTARTER_URL . 'public/css/admin.css', array(), KITSTARTER_VERSION );
 
 		// Enqueue settings page script.
-		if ( 'admin_page_kitstarter-settings' === $hook ) {
+		// Handle both standalone (toplevel_page_kitstarter-settings) and hidden (admin_page_kitstarter-settings) hooks.
+		if ( 'toplevel_page_kitstarter-settings' === $hook || 'admin_page_kitstarter-settings' === $hook ) {
 			wp_enqueue_script( 'kitstarter-settings', KITSTARTER_URL . 'public/js/settings.js', array( 'jquery' ), KITSTARTER_VERSION, true );
 			wp_localize_script(
 				'kitstarter-settings',

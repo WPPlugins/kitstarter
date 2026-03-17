@@ -15,7 +15,7 @@
  * Plugin Name:       Kitstarter
  * Plugin URI:        https://kitstarter.io/kitstarter
  * Description:       With access to over 800 components you can build beautiful websites and save thousands of hours using the world's largest Elementor component library.
- * Version:           2.1.1
+ * Version:           2.1.2
  * Requires at least: 5.2
  * Requires PHP:      7.4
  * Author:            Kitstarter
@@ -41,7 +41,7 @@ require plugin_dir_path( __FILE__ ) . 'config.php';
  * Start at version 0.0.1 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'KITSTARTER_VERSION', '2.1.1' );
+define( 'KITSTARTER_VERSION', '2.1.2' );
 
 /**
  * Define Kitstarter path and uri.
