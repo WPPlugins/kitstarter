@@ -1,17 +1,5 @@
-#adminmenu a.menu-top.toplevel_page_kitstarter,
-#adminmenu a.menu-top.toplevel_page_kitstarter-settings {
+/* The Kitstarter item in the admin menu fills its row, as the others do. */
+#adminmenu a.menu-top.toplevel_page_kitstarter {
     display: inline-block;
     width: 100%;
-}
-
-#adminmenu a.menu-top.toplevel_page_kitstarter img,
-#adminmenu a.menu-top.toplevel_page_kitstarter-settings img {
-    opacity: .6;
-    padding-top: 10px;
-    width: 14px;
-}
-
-body.toplevel_page_kitstarter,
-body.toplevel_page_kitstarter-settings {
-    overflow-y: hidden;
 }

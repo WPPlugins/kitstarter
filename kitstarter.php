@@ -15,7 +15,7 @@
  * Plugin Name:       Kitstarter
  * Plugin URI:        https://kitstarter.io/kitstarter
  * Description:       With access to over 800 components you can build beautiful websites and save thousands of hours using the world's largest Elementor component library.
- * Version:           2.1.2
+ * Version:           2.5.0
  * Requires at least: 5.2
  * Requires PHP:      7.4
  * Author:            Kitstarter
@@ -41,7 +41,12 @@ require plugin_dir_path( __FILE__ ) . 'config.php';
  * Start at version 0.0.1 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'KITSTARTER_VERSION', '2.1.2' );
+define( 'KITSTARTER_VERSION', '2.5.0' );
+
+// The Kitstarter site: its Connect page and licensing API. Set it earlier (wp-config.php) to test.
+if ( ! defined( 'KITSTARTER_SITE_URL' ) ) {
+	define( 'KITSTARTER_SITE_URL', 'https://kitstarter.io' );
+}
 
 /**
  * Define Kitstarter path and uri.
@@ -51,6 +56,7 @@ define( 'KITSTARTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KITSTARTER_URL', plugin_dir_url( __FILE__ ) );
 define( 'KITSTARTER_AUTH_URL', $kitstarter_auth_url );
 define( 'KITSTARTER_RESOURCE_URL', $kitstarter_server_url );
+define( 'KITSTARTER_V4_RESOURCE_URL', $kitstarter_v4_server_url );
 
 define( 'KITSTARTER_BASENAME', plugin_basename( __FILE__ ) );
 define( 'KITSTARTER_BASEDIR', plugin_basename( __DIR__ ) );
@@ -61,6 +67,11 @@ define( 'KITSTARTER_TESTED_ELEMENTOR_VERSION', '3.4.4' );
  * Include helper functions.
  */
 require KITSTARTER_PATH . 'functions.php';
+
+/**
+ * Kitstarter QA reviews on the real site (shared with the other Kitstarter plugins).
+ */
+require_once KITSTARTER_PATH . 'app/qa.php';
 
 /**
  * Include Autoloader.

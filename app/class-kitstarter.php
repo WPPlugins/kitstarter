@@ -30,38 +30,6 @@ class Kitstarter {
 	}
 
 	/**
-	 * Add menu to wp admin
-	 *
-	 * @return void
-	 */
-	public function admin_menu() {
-		if ( ! $this->is_v4_compatible() ) {
-			return;
-		}
-
-		// Create settings menu page.
-		// If pro plugin is active, it will restructure this at a later priority.
-		add_menu_page(
-			__( 'Kitstarter Settings', 'kitstarter' ),
-			'Kitstarter',
-			'manage_options',
-			'kitstarter-settings',
-			'kitstarter_render_settings_page',
-			KITSTARTER_URL . 'public/images/kitstarter-logo.svg',
-			51
-		);
-	}
-
-	/**
-	 * Render settings page
-	 *
-	 * @return void
-	 */
-	public function render_settings_page() {
-		kitstarter_render_settings_page();
-	}
-
-	/**
 	 * Handle AJAX save settings
 	 *
 	 * @return void
@@ -108,19 +76,7 @@ class Kitstarter {
 	public function enqueue_admin_scripts( $hook ) {
 		wp_enqueue_style( 'kitstarter-admin', KITSTARTER_URL . 'public/css/admin.css', array(), KITSTARTER_VERSION );
 
-		// Enqueue settings page script.
-		// Handle both standalone (toplevel_page_kitstarter-settings) and hidden (admin_page_kitstarter-settings) hooks.
-		if ( 'toplevel_page_kitstarter-settings' === $hook || 'admin_page_kitstarter-settings' === $hook ) {
-			wp_enqueue_script( 'kitstarter-settings', KITSTARTER_URL . 'public/js/settings.js', array( 'jquery' ), KITSTARTER_VERSION, true );
-			wp_localize_script(
-				'kitstarter-settings',
-				'kitstarter_settings',
-				array(
-					'ajax_url' => admin_url( 'admin-ajax.php' ),
-					'nonce'    => wp_create_nonce( 'kitstarter_settings' ),
-				)
-			);
-		}
+		// The settings page brings its own (app/class-settings-page.php).
 
 		// Add script to make external links open in new tab.
 		wp_add_inline_script(
@@ -157,7 +113,6 @@ class Kitstarter {
 	 */
 	public function __construct() {
 		add_filter( 'plugin_action_links_' . KITSTARTER_BASENAME, array( $this, 'add_action_links' ) );
-		add_action( 'admin_menu', array( $this, 'admin_menu' ), 5 );
 		add_action( 'admin_menu', array( $this, 'admin_menu_addition' ), 100 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
 		add_action( 'wp_ajax_kitstarter_save_settings', array( $this, 'ajax_save_settings' ) );

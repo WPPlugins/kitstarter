@@ -1,34 +1,24 @@
+/*
+ * Kitstarter's add-section button, beside Elementor's plus and folder: their
+ * round 40px button (Elementor's .elementor-add-section-area-button), dark,
+ * with the Kitstarter mark in white (an inline SVG in currentColor).
+ */
 .elementor-add-section-area-button.kitstarter-builder-button {
-    display: flex;
     align-items: center;
-    background-color: rgba(0, 0, 0, 0);
-    border-radius: 25px;
+    justify-content: center;
     color: #fff;
-    font-family: Inter;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 0;
-    text-transform: uppercase;
-    width: -moz-fit-content;
-    width: fit-content;
-    transition: background-color .3s ease-in-out;
+    background-color: #0c0d0e;
 }
 
-.elementor-add-section-area-button.kitstarter-builder-button:hover {
-    background-color: transparent;
+.elementor-add-section-area-button.kitstarter-builder-button:hover,
+.elementor-add-section-area-button.kitstarter-builder-button:focus {
+    color: #fff;
+    background-color: #3f444b;
 }
 
-.elementor-add-section-area-button.kitstarter-builder-button span {
-    background-color: #fff;
-    border-radius: 15px;
-    margin-right: 5px;
-    padding: 0
-}
-
-.elementor-add-section-area-button.kitstarter-builder-button img {
-    transition: opacity .3s ease-in-out;
-}
-
-.elementor-add-section-area-button.kitstarter-builder-button img:hover {
-    opacity: .8;
+.elementor-add-section-area-button.kitstarter-builder-button svg {
+    display: block;
+    flex: none;
+    width: 16px;
+    height: 16px;
 }
